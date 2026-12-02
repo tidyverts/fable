@@ -239,6 +239,25 @@ test_that("stream.ARIMA fitted values match a full refit (with differencing)", {
   expect_equal(glance(streamed)$log_lik, stats_fit$loglik, tolerance = 0.05)
 })
 
+test_that("ARIMA keeps working when all exogenous regressors are dropped", {
+  tr <- head(UKLungDeaths, -12)
+  tr$unused <- 0
+  nw <- tail(UKLungDeaths, 12)
+  nw$unused <- seq_len(nrow(nw))
+  nw$.innov <- 0
+
+  expect_warning(
+    fit <- model(tr, m = ARIMA(mdeaths ~ 1 + unused + pdq(1, 0, 0) + PDQ(0, 0, 0)),
+                 .safely = FALSE),
+    "rank deficient, removing regressors"
+  )
+  ref <- model(tr, m = ARIMA(mdeaths ~ 1 + pdq(1, 0, 0) + PDQ(0, 0, 0)))
+  expect_equal(tidy(fit), tidy(ref))
+  expect_equal(forecast(fit, nw)$.mean, forecast(ref, nw)$.mean)
+  expect_equal(generate(fit, nw)$.sim, generate(ref, nw)$.sim)
+  expect_equal(fitted(refit(fit, nw))$.fitted, fitted(refit(ref, nw))$.fitted)
+})
+
 test_that("stream.ARIMA handles exogenous regressors and rank-deficient xreg", {
   tr <- UKLungDeaths %>% head(-12)
   nw <- UKLungDeaths %>% tail(12)
