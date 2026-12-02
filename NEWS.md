@@ -37,6 +37,9 @@
 
 ## Bug fixes
 
+* `AR()`, `VAR()` and `VECM()` now respect `-1` in the model formula
+  when excluding the constant (#351).
+
 * Fixed `RW()` failing with text lags such as `lag("year")`, and `RW()` and
   `SNAIVE()` accepting lags that are not positive (or not seasonal) after
   rounding to an integer.

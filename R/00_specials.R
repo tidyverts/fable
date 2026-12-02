@@ -12,6 +12,12 @@ model_xreg <- function(...) {
   out <- model.frame(model_formula, data = env, na.action = stats::na.pass)
 }
 
+xreg_constant <- function(xreg, dots) {
+  if (!attr(stats::terms(xreg), "intercept")) return(FALSE)
+  if (any(map_lgl(dots, function(x) is.numeric(x) && isTRUE(x == 1)))) return(TRUE)
+  c(TRUE, FALSE)
+}
+
 no_xreg <- function(...) {
   cli::cli_abort("Exogenous regressors are not supported for this model type.")
 }
