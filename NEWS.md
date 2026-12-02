@@ -53,6 +53,8 @@
   `refit(reestimate = FALSE)`) being incorrectly rescaled by the standard 
   deviation of the response.
 * Fixed `refit(<ARFIMA>)` duplicating the `mu` and `d` coefficients.
+* `ARIMA()` now fits a model when all exogenous regressors are dropped.
+  Forecasts, simulations and fixed-coefficient refits use the retained regressors.
 
 # fable 0.5.0
 

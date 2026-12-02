@@ -56,7 +56,9 @@ train_arima <- function(.data, specials,
         xreg <- xreg[, -bad_regressors, drop = FALSE]
       }
     }
+  }
 
+  if (!is_empty(xreg)) {
     # Finally find residuals from regression in order
     # to estimate appropriate level of differencing
     j <- !is.na(x) & !is.na(rowSums(xreg))
@@ -892,9 +894,7 @@ forecast.ARIMA <- function(object, new_data = NULL, specials = NULL,
     return(distributional::dist_sample(sim))
   }
   
-  xreg <- specials$xreg[[1]]$xreg
-  # Drop unused rank deficient xreg
-  xreg <- xreg[,colnames(xreg) %in% names(object$model$coef), drop = FALSE]
+  xreg <- retained_arima_xreg(specials, object$model)
   
   if (object$spec$constant) {
     intercept <- arima_constant(
@@ -936,7 +936,7 @@ forecast.ARIMA <- function(object, new_data = NULL, specials = NULL,
 generate.ARIMA <- function(x, new_data, specials, bootstrap = FALSE, ...){
   # Get xreg
   h <- max(map_int(key_data(new_data)[[".rows"]], length))
-  xreg <- specials$xreg[[1]]$xreg
+  xreg <- retained_arima_xreg(specials, x$model)
   if(x$spec$constant){
     intercept <- arima_constant(NROW(x$est) + h,
                                 x$spec$d, x$spec$D,
@@ -1096,6 +1096,7 @@ refit.ARIMA <- function(object, new_data, specials = NULL, reestimate = FALSE, .
     return(train_arima(new_data, specials, ...))
   }
 
+  specials$xreg[[1]]$xreg <- retained_arima_xreg(specials, object$model)
   out <- train_arima(new_data, specials, fixed = object$model$coef, ...)
   out$par <- object$par
   out
@@ -1157,9 +1158,7 @@ stream.ARIMA <- function(object, new_data, specials = NULL, ...){
   y <- unclass(new_data)[[measured_vars(new_data)]]
   coef <- object$model$coef
   
-  xreg <- specials$xreg[[1]]$xreg
-  # Drop unused rank deficient xreg
-  xreg <- xreg[,colnames(xreg) %in% names(object$model$coef), drop = FALSE]
+  xreg <- retained_arima_xreg(specials, object$model)
   
   if (object$spec$constant) {
     intercept <- arima_constant(
@@ -1296,6 +1295,12 @@ model_sum.ARIMA <- function(x) {
     )
   }
   out
+}
+
+retained_arima_xreg <- function(specials, model) {
+  xreg <- specials$xreg[[1]]$xreg
+  keep <- colnames(xreg) %in% names(model$coef)
+  if (any(keep)) xreg[, keep, drop = FALSE] else NULL
 }
 
 arima_constant <- function(n, d, D, period) {
