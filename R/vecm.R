@@ -145,16 +145,13 @@ specials_vecm <- new_specials(
     # Mask user defined lag to retain history when forecasting
     env <- env_bury(env, lag = lag)
     
-    constants <- map_lgl(dots, inherits, "numeric")
-    constant_given <- any(map_lgl(dots[constants], `%in%`, -1:1))
-    
     model_formula <- new_formula(
       lhs = NULL,
       rhs = reduce(dots, function(.x, .y) call2("+", .x, .y))
     )
     xreg <- model.frame(model_formula, data = env, na.action = stats::na.pass)
     list(
-      constant = if (constant_given) as.logical(terms(xreg) %@% "intercept") else c(TRUE, FALSE),
+      constant = xreg_constant(xreg, dots),
       xreg = if (NCOL(xreg) == 0) NULL else xreg
     )
   },

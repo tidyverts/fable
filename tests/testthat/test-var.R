@@ -45,3 +45,17 @@ test_that("VAR with xregs", {
     "fbl_ts"
   )
 })
+
+test_that("VAR and VECM respect an explicit -1 in the formula", {
+  fit <- UKLungDeaths %>%
+    mutate(x = seq_along(mdeaths)) %>%
+    model(
+      var_minus = VAR(vars(mdeaths, fdeaths) ~ x - 1 + AR(2)),
+      var_zero = VAR(vars(mdeaths, fdeaths) ~ x + 0 + AR(2)),
+      vecm_minus = VECM(vars(mdeaths, fdeaths) ~ -1 + AR(2)),
+      vecm_zero = VECM(vars(mdeaths, fdeaths) ~ 0 + AR(2))
+    )
+
+  expect_equal(tidy(fit$var_minus[[1]]), tidy(fit$var_zero[[1]]))
+  expect_equal(tidy(fit$vecm_minus[[1]]), tidy(fit$vecm_zero[[1]]))
+})
