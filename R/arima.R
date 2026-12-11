@@ -133,8 +133,8 @@ train_arima <- function(.data, specials,
     ))
     model_opts <- model_opts[model_opts$d == seas_d,]
   }
-  dx <- diff(x, lag = period, differences = seas_d)
-  dxreg <- diff(xreg, differences = seas_d)
+  dx <- diff(dx, differences = seas_d)
+  dxreg <- diff(dxreg, differences = seas_d)
 
   # Check number of differences selected
   if (length(seas_D) != 1) cli::cli_abort("Could not find appropriate number of seasonal differences.")
@@ -277,7 +277,9 @@ This is generally discouraged, consider removing the constant or reducing the nu
     # Handle constant differenced data
     if (is.null(xreg)) {
       has_constant <- (seas_D > 0 && seas_d == 0) || seas_d < 2
-      fixed <- if (has_constant) mean(dx / if (seas_D > 0 && seas_d == 0) period else 1, na.rm = TRUE) else NULL
+      # The differenced constant regressor (arima_constant()) is 1, so its
+      # coefficient is the mean of the (constant) differenced data
+      fixed <- if (has_constant) mean(dx, na.rm = TRUE) else NULL
       
       if (seas_d >= 2 && seas_D == 0) {
         cli::cli_abort("Data follows a simple polynomial and is unsuitable for ARIMA modelling.")

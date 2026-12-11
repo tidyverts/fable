@@ -40,6 +40,10 @@
 * Fixed `RW()` failing with text lags such as `lag("year")`, and `RW()` and
   `SNAIVE()` accepting lags that are not positive (or not seasonal) after
   rounding to an integer.
+* Fixed automatic `ARIMA()` applying first differences at the seasonal lag
+  (and discarding seasonal differences) when checking for constant
+  differenced data, which gave incorrect drift for trending seasonal series
+  and missed exactly seasonal data.
 * Fixed `CROSTON()` forecasts using the second last smoothed demand rate
   when the series ends with a non-zero value (backport from the forecast
   package).

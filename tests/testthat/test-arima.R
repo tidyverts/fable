@@ -332,3 +332,13 @@ test_that("stream.ARIMA resolves lag() regressors on a single stream() call", {
     stream(UKLungDeaths %>% tail(12))
   expect_equal(residuals(chained)$.resid, residuals(ground_truth)$.resid)
 })
+
+test_that("Automatic ARIMA handles constant differenced seasonal data", {
+  q <- tsibble::tsibble(t = tsibble::yearquarter("2000 Q1") + 0:39, y = 1:40, index = t)
+  fit <- fabletools::model(q, ARIMA(y))
+  expect_equal(fabletools::forecast(fit, h = 3)$.mean, 41:43)
+
+  q$y <- rep(c(0, 3, 1, 2), 10) + rep(0:9, each = 4) * 4
+  fit <- fabletools::model(q, ARIMA(y))
+  expect_equal(fabletools::forecast(fit, h = 4)$.mean, c(40, 43, 41, 42))
+})
