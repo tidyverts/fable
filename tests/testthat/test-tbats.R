@@ -121,3 +121,18 @@ test_that("TBATS information criteria count every estimated parameter", {
                         k = c(1, 2), ar = c(0.1, 0.1), ma = 0.1)
   expect_equal(fit$n_par, 8 + 10)
 })
+
+test_that("TBATS harmonic search avoids frequencies of shorter periods", {
+  set.seed(1)
+  y <- 10 + sin(2 * pi * (1:300) / 7) + rnorm(300, sd = 0.2)
+  res <- select_tbats_harmonics(y, FALSE, FALSE, c(7, 28), list(NULL, NULL))
+  # Harmonic 4 of period 28 is the first harmonic of period 7
+  expect_lte(res$k[2], 3)
+})
+
+test_that("TBATS respects user supplied harmonic candidates", {
+  set.seed(1)
+  y <- 10 + sin(2 * pi * (1:300) / 60) + rnorm(300, sd = 0.2)
+  res <- select_tbats_harmonics(y, FALSE, FALSE, 60, list(8:10))
+  expect_true(res$k %in% 8:10)
+})

@@ -245,18 +245,27 @@ select_tbats_harmonics <- function(y, use_trend, use_damped, period, harmonics,
   period <- period[ord]
   harmonics <- harmonics[ord]
 
-  k <- vapply(harmonics, function(h) if (length(h) == 1) as.integer(h) else 1L, integer(1))
+  k <- vapply(harmonics, function(h) if (length(h)) as.integer(min(h)) else 1L, integer(1))
   auto <- vapply(harmonics, length, integer(1)) != 1
 
   best_fit <- NULL
   for (i in which(auto)) {
-    max_ki <- min(max_k, floor((period[i] - 1) / 2))
-    cand <- harmonics[[i]] %||% seq_len(max(max_ki, 1))
-    cand <- cand[cand <= max_ki]
+    # Only the automatic search is limited to `max_k` harmonics; user supplied
+    # candidates have already been limited by the Nyquist frequency.
+    max_ki <- if (is.null(harmonics[[i]])) min(max_k, floor((period[i] - 1) / 2)) else max(harmonics[[i]])
+    # Harmonics 1..k are all included, so stop below the first harmonic whose
+    # frequency is already represented by an earlier (shorter) period.
     earlier <- period[seq_len(i - 1)]
-    cand <- Filter(function(kk) {
-      period[i] %% kk != 0 || !any(earlier %% (period[i] / kk) == 0)
-    }, cand)
+    for (kk in seq_len(max_ki)[-1]) {
+      if (period[i] %% kk == 0 && any(earlier %% (period[i] / kk) == 0)) {
+        max_ki <- kk - 1
+        break
+      }
+    }
+    cand <- harmonics[[i]] %||% seq_len(max(max_ki, 1))
+    cand <- cand[cand <= max(max_ki, 1)]
+    if (!length(cand)) cand <- max(max_ki, 1)
+    k[i] <- min(cand)
 
     best_k <- k[i]
     for (kk in cand) {
