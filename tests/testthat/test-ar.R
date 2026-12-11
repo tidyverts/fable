@@ -159,3 +159,20 @@ test_that("Fixed AR regression coefficients are in the original scale", {
     tidy(fit)$estimate
   )
 })
+
+test_that("AR simulations are centred on the forecasts", {
+  set.seed(1)
+  d <- tsibble::tsibble(t = 1:200, x = rnorm(200), index = t)
+  d$y <- 50 + as.numeric(arima.sim(list(ar = 0.6), 200)) + 2 * d$x
+  # A regressor named `x` must not mask the model object
+  fit <- fabletools::model(d, AR(y ~ order(1) + x))
+  nd <- tsibble::tsibble(t = 201:205, x = c(1, -1, 0, 2, 0), index = t)
+  fc <- fabletools::forecast(fit, new_data = nd)
+  sim <- generate(fit, new_data = nd, times = 2000)
+  expect_equal(unname(c(tapply(sim$.sim, sim$t, mean))), fc$.mean, tolerance = 0.01)
+
+  fit <- fabletools::model(d, AR(y ~ order(2)))
+  fc <- fabletools::forecast(fit, h = 3)
+  sim <- generate(fit, h = 3, times = 2000)
+  expect_equal(unname(c(tapply(sim$.sim, sim$t, mean))), fc$.mean, tolerance = 0.01)
+})

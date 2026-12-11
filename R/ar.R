@@ -300,9 +300,9 @@ generate.AR <- function(x, new_data = NULL, specials = NULL,
   ar <- coef[nx + seq_len(p)]
   if (!is.null(xreg)) {
     xcoef <- coef[seq_len(nx)]
-    xm <- drop(xreg %*% xcoef) / (1 - sum(ar))
+    xm <- drop(xreg %*% xcoef)
   } else {
-    xm <- rep(0, nrow(new_data))
+    xm <- rep(0, h)
   }
   
   # Generate future innovations if missing
@@ -317,11 +317,16 @@ generate.AR <- function(x, new_data = NULL, specials = NULL,
     }
   }
   
-  new_data <- transmute(group_by_key(new_data),
-            ".sim" := stats::filter(
-              !!sym(".innov"), ar, method = "recursive", 
-              init = rev(x$reg_resid)[seq_along(ar)]))
-  mutate(dplyr::ungroup(new_data), ".sim" := as.numeric(!!sym(".sim") + !!xm))
+  # Simulate the same recursion used by forecast.AR(), starting from the
+  # last observed values of the series
+  last <- x$last
+  sim_ar <- function(e) {
+    u <- xm[seq_along(e)] + e
+    if (p == 0) return(u)
+    as.numeric(stats::filter(u, ar, method = "recursive", init = rev(last)))
+  }
+  new_data <- transmute(group_by_key(new_data), ".sim" := sim_ar(!!sym(".innov")))
+  dplyr::ungroup(new_data)
 }
 
 #' Refit an AR model

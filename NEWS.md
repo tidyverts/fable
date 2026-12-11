@@ -53,6 +53,8 @@
   contains missing values.
 * Fixed `NNETAR()` with `AR(p = 0)` using the response itself as an input (lag
   0). Specifying both `p = 0` and `P = 0` is now an error.
+* Fixed `generate()` for `AR()` models simulating paths that were not centred
+  on the forecasts, and failing when a regressor is named `x`.
 * Fixed `CROSTON()` forecasts using the second last smoothed demand rate
   when the series ends with a non-zero value (backport from the forecast
   package).
