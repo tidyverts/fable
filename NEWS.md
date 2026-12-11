@@ -36,6 +36,9 @@
   residual (adjusted for an estimated drift), as the forecast package does and
   consistent with the analytic forecast intervals. Previously the residuals
   were centred, which understated `sigma2` and the spread of `generate()`.
+* `forecast()` for `MEAN()` models gains an `approx_normal` argument. Setting
+  `approx_normal = FALSE` gives Student's t forecast distributions, matching
+  `forecast::meanf()`.
 * `refit(<AR>, reestimate = FALSE)` now retains the standard errors of the
   fixed coefficients.
 * Faster `ETS()` estimation, by checking the admissibility of seasonal model

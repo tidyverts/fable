@@ -141,3 +141,15 @@ test_that("MEAN forecast uncertainty excludes missing observations", {
     stats::var(y, na.rm = TRUE) * (1 + 1 / n)
   )
 })
+
+test_that("MEAN can produce Student's t forecast distributions", {
+  skip_if_not_installed("forecast")
+  data <- tsibble::as_tsibble(USAccDeaths)
+  fit <- fabletools::model(data, MEAN(value))
+  fc <- fabletools::forecast(fit, h = 1, approx_normal = FALSE)
+  ref <- forecast::meanf(USAccDeaths, h = 1, level = 95)
+  expect_equal(
+    unname(hilo(fc$value, 95)$upper),
+    unname(as.numeric(ref$upper))
+  )
+})

@@ -98,13 +98,20 @@ MEAN <- function(formula, ...) {
 #'
 #' @inherit forecast.ARIMA
 #'
+#' @param approx_normal Should the resulting forecast distributions be
+#'   approximated as a Normal distribution instead of a Student's T
+#'   distribution. Returning Normal distributions (the default) is a useful
+#'   approximation to make it easier for using MEAN models in model combinations
+#'   or reconciliation processes.
+#'
 #' @examples
 #' library(tsibbledata)
 #' vic_elec %>%
 #'   model(avg = MEAN(Demand)) %>%
 #'   forecast()
 #' @export
-forecast.model_mean <- function(object, new_data, specials = NULL, bootstrap = FALSE, times = 5000, ...) {
+forecast.model_mean <- function(object, new_data, specials = NULL, bootstrap = FALSE,
+                                approx_normal = TRUE, times = 5000, ...) {
   h <- NROW(new_data)
 
   y_mean <- object$mean
@@ -122,7 +129,11 @@ forecast.model_mean <- function(object, new_data, specials = NULL, bootstrap = F
   } else {
     fc <- rep(y_mean, h)
     se <- sigma * sqrt(1 + 1 / n)
-    distributional::dist_normal(fc, se)
+    if (approx_normal) {
+      distributional::dist_normal(fc, se)
+    } else {
+      distributional::dist_student_t(n - 1, fc, se)
+    }
   }
 }
 
