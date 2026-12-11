@@ -355,3 +355,16 @@ test_that("ARIMA CSS information criteria use the white noise offset", {
     tolerance = 1e-4
   )
 })
+
+test_that("ARIMA residual variance excludes missing observations", {
+  set.seed(1)
+  y <- c(rep(NA, 20), as.numeric(arima.sim(list(ar = 0.5), 80)))
+  data <- tsibble::tsibble(t = seq_along(y), y = y, index = t)
+  fit <- fabletools::model(data, ARIMA(y ~ 1 + pdq(1, 0, 0) + PDQ(0, 0, 0)))
+  ref <- stats::arima(y, order = c(1, 0, 0))
+  expect_equal(
+    unname(fabletools::glance(fit)$sigma2),
+    sum(ref$residuals^2, na.rm = TRUE) / (80 - 2),
+    tolerance = 1e-4
+  )
+})

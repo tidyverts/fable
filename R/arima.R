@@ -174,7 +174,7 @@ train_arima <- function(.data, specials,
     )
 
     if (!is.null(new)) {
-      nstar <- length(y) - d - D * period
+      nstar <- sum(!is.na(y)) - d - D * period
       npar <- length(new$coef[new$mask]) + 1
       if (method == "CSS") {
         new$aic <- offset + nstar * log(new$sigma2) + 2 * npar
@@ -1197,7 +1197,7 @@ stream.ARIMA <- function(object, new_data, specials = NULL, ...){
   fit <- KalmanRun(reg_resid, mod, nit = -1, update = TRUE)
   resid <- c(object$est$.resid, fit$resid)
 
-  nstar <- nrow(object$est) + length(y) - object$spec$d - object$spec$D * object$spec$period
+  nstar <- sum(!is.na(object$est$.regression_resid)) + sum(!is.na(y)) - object$spec$d - object$spec$D * object$spec$period
   npar <- length(object$model$coef[object$model$mask]) + 1
 
   # Recover the sum-of-squares and sum-of-log-F terms underlying the

@@ -47,6 +47,8 @@
 * Fixed the information criteria of `ARIMA()` models estimated with
   `method = "CSS"` (including approximated model selection), which used an
   incorrect offset that ignored seasonal differencing and the series length.
+* Fixed `ARIMA()` counting missing values as observations when computing
+  `sigma2`, AICc and BIC (backport from the forecast package).
 * Fixed `CROSTON()` forecasts using the second last smoothed demand rate
   when the series ends with a non-zero value (backport from the forecast
   package).
