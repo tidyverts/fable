@@ -108,7 +108,7 @@ forecast.model_mean <- function(object, new_data, specials = NULL, bootstrap = F
   h <- NROW(new_data)
 
   y_mean <- object$mean
-  n <- length(object$resid)
+  n <- object$nobs
   sigma <- object$sigma
 
   # Produce forecasts

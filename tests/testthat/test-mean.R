@@ -130,3 +130,14 @@ test_that("stream.model_mean", {
     "must start one step beyond the end of"
   )
 })
+
+test_that("MEAN forecast uncertainty excludes missing observations", {
+  y <- c(1, NA, 3, 4, NA, 6, 7, 8)
+  data <- tsibble::tsibble(t = seq_along(y), y = y, index = t)
+  fc <- fabletools::forecast(fabletools::model(data, MEAN(y)), h = 1)
+  n <- sum(!is.na(y))
+  expect_equal(
+    distributional::variance(fc$y),
+    stats::var(y, na.rm = TRUE) * (1 + 1 / n)
+  )
+})
