@@ -210,7 +210,9 @@ estimate_tbats <- function(y, use_trend, use_damped, period = NULL, k = NULL,
   x0 <- tbats_seed_states(y, ssm0$F, ssm0$g, ssm0$w)
 
   opt <- stats::optim(
-    par, tbats_loglik, method = "Nelder-Mead",
+    par, tbats_loglik,
+    # Nelder-Mead is unreliable for one-dimensional optimisation
+    method = if (length(par) > 1) "Nelder-Mead" else "BFGS",
     template = template, y = y, period = period, k = k, x0 = x0,
     control = list(maxit = 500 * length(par))
   )
