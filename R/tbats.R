@@ -10,7 +10,7 @@ specials_tbats <- new_specials(
   },
   season = function(period = NULL, harmonics = NULL) {
     period <- get_frequencies(period, self$data, .auto = "all")
-    period <- unname(period[period > 1])
+    period <- unique(unname(period[period > 1]))
     m <- length(period)
     if (is.null(harmonics)) {
       harmonics <- vector("list", m)
