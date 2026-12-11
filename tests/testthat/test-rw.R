@@ -240,3 +240,24 @@ test_that("RW simulations draw the drift separately for each path", {
   rw <- fit[[1]][[1]]$fit
   expect_equal(var(sim_h), h * rw$sigma2 + h^2 * rw$b.se^2, tolerance = 0.1)
 })
+
+test_that("RW forecasts fill missing values at the end of the series", {
+  data <- tsibble::as_tsibble(USAccDeaths)
+  data$value[71:72] <- NA
+  fit <- fabletools::model(data, naive = NAIVE(value), snaive = SNAIVE(value ~ lag(12)))
+  fc <- fabletools::forecast(fit, h = 12)
+  expect_equal(fc$.mean[fc$.model == "naive"], rep(USAccDeaths[70], 12))
+  expect_equal(fc$.mean[fc$.model == "snaive"], USAccDeaths[c(61:70, 59, 60)])
+  sim <- generate(fit, h = 3, times = 1)
+  expect_false(anyNA(sim$.sim))
+
+  # Streaming matches estimating on the complete series
+  full <- fabletools::model(data, NAIVE(value))
+  streamed <- fabletools::stream(
+    fabletools::model(data[1:60, ], NAIVE(value)), data[61:72, ]
+  )
+  expect_equal(
+    fabletools::forecast(streamed, h = 2)$.mean,
+    fabletools::forecast(full, h = 2)$.mean
+  )
+})

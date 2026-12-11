@@ -29,6 +29,9 @@
   information criterion (`ic`) when `p` or `q` are not uniquely specified. This
   identification method can be directly used with 
   `identification = "ic_search"` (#446).
+* `RW()`, `NAIVE()` and `SNAIVE()` now forecast from the most recent
+  non-missing value of each lag when the series ends with missing values,
+  as the forecast package does, rather than forecasting missing values.
 * `refit(<AR>, reestimate = FALSE)` now retains the standard errors of the
   fixed coefficients.
 * Faster `ETS()` estimation, by checking the admissibility of seasonal model

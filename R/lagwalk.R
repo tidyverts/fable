@@ -53,7 +53,8 @@ train_lagwalk <- function(.data, specials, ...) {
       .fitted = fitted,
       .resid = res,
       time = list(start = unclass(.data)[[index_var(.data)]][1], interval = interval(.data)),
-      future = y[c(rep(NA, max(0, lag - n)), seq_len(min(n, lag)) + n - min(n, lag))]
+      # Missing values at the end of the series are filled from earlier lags
+      future = fits[c(rep(NA, max(0, lag - n)), seq_len(min(n, lag)) + n - min(n, lag))]
     ),
     class = "RW"
   )
@@ -512,7 +513,7 @@ stream.RW <- function(object, new_data, specials = NULL, ...) {
   object$.fitted <- c(object$.fitted, fitted)
   object$.resid <- c(object$.resid, resid)
   object$sigma2 <- stats::sd(object$.resid, na.rm = TRUE)^2
-  object$future <- utils::tail(c(object$future, y), lag)
+  object$future <- utils::tail(actual, lag)
 
   object
 }
