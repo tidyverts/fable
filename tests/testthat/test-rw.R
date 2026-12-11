@@ -218,3 +218,13 @@ test_that("RW accepts text lags", {
   fit <- UKLungDeaths %>% model(RW(mdeaths ~ lag("year")))
   expect_equal(fit[[1]][[1]]$fit$lag, 12)
 })
+
+test_that("RW with fixed drift can forecast and simulate", {
+  data <- tsibble::as_tsibble(USAccDeaths)
+  fit <- fabletools::model(data, RW(value ~ drift(fixed = 10)))
+  fc <- fabletools::forecast(fit, h = 3)
+  expect_equal(mean(fc$value), rep(data$value[72], 3) + 10 * 1:3)
+  expect_false(anyNA(distributional::variance(fc$value)))
+  sim <- generate(fit, h = 3, times = 2)
+  expect_false(anyNA(sim$.sim))
+})

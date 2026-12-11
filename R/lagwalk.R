@@ -216,9 +216,9 @@ forecast.RW <- function(object, new_data, specials = NULL, simulate = FALSE, boo
 
   b <- object$b
   b.se <- object$b.se
-  if (is_empty(b)) {
-    b <- b.se <- 0
-  }
+  est_drift <- !is_empty(b.se)
+  if (is_empty(b)) b <- 0
+  if (is_empty(b.se)) b.se <- 0
 
   # Produce forecasts
   if (simulate || bootstrap) { # Compute prediction intervals using simulations
@@ -231,7 +231,7 @@ forecast.RW <- function(object, new_data, specials = NULL, simulate = FALSE, boo
   } else {
     fc <- rep(object$future, fullperiods)[1:h] + steps * b
     res <- residuals(object)
-    mse <- sum(res^2, na.rm = TRUE)/(sum(!is.na(res)) - (b != 0))
+    mse <- sum(res^2, na.rm = TRUE)/(sum(!is.na(res)) - est_drift)
     if (is.nan(mse)) mse <- NA
     # Adjust prediction intervals to allow for drift coefficient standard error
     se <- sqrt(mse * steps + (steps * b.se)^2)
@@ -258,7 +258,7 @@ generate.RW <- function(x, new_data, bootstrap = FALSE, ...) {
 
   lag <- x$lag
   if (!is_empty(x$b)) {
-    b <- stats::rnorm(1, mean = x$b, sd = x$b.se)
+    b <- stats::rnorm(1, mean = x$b, sd = if (is_empty(x$b.se)) 0 else x$b.se)
   } else {
     b <- 0
   }

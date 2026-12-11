@@ -57,6 +57,8 @@
   rejected.
 * Fixed `MEAN()` forecast intervals counting missing observations in the
   sample size, making them too narrow (backport from the forecast package).
+* Fixed `RW()` and `SNAIVE()` with a fixed drift (`drift(fixed = )`) failing to
+  forecast and simulating missing values.
 * Fixed `refit(<TSLM>, reestimate = FALSE)` not updating the residual degrees
   of freedom when the new data has a different length to the training data,
   giving incorrect `sigma2`, standard errors and forecast intervals.
