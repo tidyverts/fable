@@ -74,3 +74,14 @@ test_that("ARFIMA forecasts integrate over the full history", {
   ref <- utils::tail(fracdiff(c(z, zf), -co[["d"]]), 3) + co[["mu"]]
   expect_equal(fabletools::forecast(fit, h = 3)$.mean, ref)
 })
+
+test_that("ARFIMA fitted values and innovation residuals sum to the data", {
+  set.seed(3)
+  y <- 10 + fracdiff::fracdiff.sim(300, ar = 0.5, d = 0.35)$series
+  data <- tsibble::tsibble(t = 1:300, y = y, index = t)
+  fit <- fabletools::model(data, ARFIMA(y ~ pdq(1, 0.35, 0)))
+  expect_equal(
+    fitted(fit)$.fitted + residuals(fit, type = "innovation")$.resid,
+    y
+  )
+})

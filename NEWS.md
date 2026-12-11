@@ -57,6 +57,9 @@
   on the forecasts, and failing when a regressor is named `x`.
 * Fixed `ARFIMA()` forecasts and simulations only using the most recent
   observations when fractionally integrating, which biased the forecasts.
+* Fixed `ARFIMA()` fitted values, which fractionally integrated the fitted
+  values of the differenced series rather than subtracting the innovation
+  residuals from the data.
 * Fixed `CROSTON()` forecasts using the second last smoothed demand rate
   when the series ends with a non-zero value (backport from the forecast
   package).

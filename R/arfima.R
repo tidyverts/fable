@@ -352,10 +352,12 @@ model_sum.fbl_ARFIMA <- function(x) {
 
 #' @export
 fitted.fbl_ARFIMA <- function(object, ...) {
-  fracdiffinv(
-    NextMethod(),
-    d = object$par$estimate[object$par$term == "d"],
-  ) + object$par$estimate[object$par$term == "mu"]
+  # Fitted values on the original scale are the observations less the
+  # innovation residuals, as in forecast::arfima()
+  d <- object$par$estimate[object$par$term == "d"]
+  mu <- object$par$estimate[object$par$term == "mu"]
+  e <- object$est$.resid
+  fracdiffinv(NextMethod() + e, d = d) + mu - e
 }
 
 #' @importFrom stats frequency
