@@ -39,6 +39,9 @@
 * `forecast()` for `MEAN()` models gains an `approx_normal` argument. Setting
   `approx_normal = FALSE` gives Student's t forecast distributions, matching
   `forecast::meanf()`.
+* `CROSTON()` now starts optimising from the first interval
+  (`interval(method = "naive")`) and smoothing parameters of 0.1, matching the
+  defaults of `forecast::croston_model()`.
 * `refit(<AR>, reestimate = FALSE)` now retains the standard errors of the
   fixed coefficients.
 * Faster `ETS()` estimation, by checking the admissibility of seasonal model

@@ -39,13 +39,14 @@
 #' \subsection{interval}{
 #' The `interval` special specifies parameters for the interval SES application.
 #' \preformatted{
-#' interval(initial = NULL, param = NULL, param_range = c(0, 1))
+#' interval(initial = NULL, param = NULL, param_range = c(0, 1), method = c("naive", "mean"))
 #' }
 #'
 #' \tabular{ll}{
 #'   `initial`  \tab The initial value for the interval application of SES. \cr
 #'   `param`    \tab The smoothing parameter for the interval application of SES. \cr
-#'   `param_range` \tab If `param = NULL`, the range of values over which to search for the smoothing parameter.
+#'   `param_range` \tab If `param = NULL`, the range of values over which to search for the smoothing parameter. \cr
+#'   `method`   \tab If `initial = NULL`, how the starting value of the initial interval is computed: the first interval (`"naive"`) or the mean interval (`"mean"`).
 #' }
 #' }
 #'
@@ -107,7 +108,7 @@ specials_croston <- new_specials(
 
     as.list(environment())
   },
-  interval = function(initial = NULL, param = NULL, param_range = c(0, 1), method = c("mean", "naive")) {
+  interval = function(initial = NULL, param = NULL, param_range = c(0, 1), method = c("naive", "mean")) {
     method <- match.arg(method)
 
     if (!is.null(initial) && initial < 1) {
@@ -165,11 +166,11 @@ train_croston <- function(.data, specials, opt_crit = "mse", type = "croston", .
     par_est[2] <- max(y_interval) > 1
   }
   if (is.null(demand$param)) {
-    demand$param <- 0.05
+    demand$param <- 0.1
     par_est[3] <- TRUE
   }
   if (is.null(interval$param)) {
-    interval$param <- 0.05
+    interval$param <- 0.1
     par_est[4] <- TRUE
   }
 

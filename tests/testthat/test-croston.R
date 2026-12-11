@@ -18,3 +18,13 @@ test_that("CROSTON gives an informative error for missing values", {
     "does not support missing values"
   )
 })
+
+test_that("CROSTON defaults match forecast::croston_model() optimisation", {
+  skip_if_not_installed("forecast", "9.1.0")
+  set.seed(2)
+  y <- rbinom(100, 1, rep(c(0.2, 0.6), each = 50)) * rpois(100, rep(c(3, 8), each = 50))
+  data <- tsibble::tsibble(t = seq_along(y), y = y, index = t)
+  fc <- fabletools::forecast(fabletools::model(data, CROSTON(y)), h = 1)
+  ref <- forecast::croston_model(ts(y), alpha = c(0.1, 0.1), opt_alpha = TRUE)
+  expect_equal(fc$.mean, unname(forecast::forecast(ref, h = 1)$mean[1]), tolerance = 1e-3)
+})

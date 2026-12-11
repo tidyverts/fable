@@ -60,13 +60,14 @@ demand(initial = NULL, param = NULL, param_range = c(0, 1))
 \subsection{interval}{
 The \code{interval} special specifies parameters for the interval SES application.
 \preformatted{
-interval(initial = NULL, param = NULL, param_range = c(0, 1))
+interval(initial = NULL, param = NULL, param_range = c(0, 1), method = c("naive", "mean"))
 }
 
 \tabular{ll}{
 \code{initial}  \tab The initial value for the interval application of SES. \cr
 \code{param}    \tab The smoothing parameter for the interval application of SES. \cr
-\code{param_range} \tab If \code{param = NULL}, the range of values over which to search for the smoothing parameter.
+\code{param_range} \tab If \code{param = NULL}, the range of values over which to search for the smoothing parameter. \cr
+\code{method}   \tab If \code{initial = NULL}, how the starting value of the initial interval is computed: the first interval (\code{"naive"}) or the mean interval (\code{"mean"}).
 }
 }
 }
