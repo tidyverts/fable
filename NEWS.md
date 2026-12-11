@@ -32,6 +32,10 @@
 * `RW()`, `NAIVE()` and `SNAIVE()` now forecast from the most recent
   non-missing value of each lag when the series ends with missing values,
   as the forecast package does, rather than forecasting missing values.
+* `RW()`, `NAIVE()` and `SNAIVE()` now estimate `sigma2` as the mean squared
+  residual (adjusted for an estimated drift), as the forecast package does and
+  consistent with the analytic forecast intervals. Previously the residuals
+  were centred, which understated `sigma2` and the spread of `generate()`.
 * `refit(<AR>, reestimate = FALSE)` now retains the standard errors of the
   fixed coefficients.
 * Faster `ETS()` estimation, by checking the admissibility of seasonal model

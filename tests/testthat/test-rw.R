@@ -261,3 +261,12 @@ test_that("RW forecasts fill missing values at the end of the series", {
     fabletools::forecast(full, h = 2)$.mean
   )
 })
+
+test_that("RW sigma2 is the residual variance about zero", {
+  data <- tsibble::as_tsibble(USAccDeaths)
+  fit <- fabletools::model(data, SNAIVE(value ~ lag(12)), RW(value ~ drift()))
+  res <- diff(as.numeric(USAccDeaths), lag = 12)
+  expect_equal(fabletools::glance(fit)$sigma2[1], mean(res^2))
+  res <- diff(as.numeric(USAccDeaths))
+  expect_equal(fabletools::glance(fit)$sigma2[2], var(res))
+})

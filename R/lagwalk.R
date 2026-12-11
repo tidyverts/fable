@@ -1,3 +1,7 @@
+rw_sigma2 <- function(res, est_drift) {
+  sum(res^2, na.rm = TRUE) / (sum(!is.na(res)) - est_drift)
+}
+
 train_lagwalk <- function(.data, specials, ...) {
   if (length(measured_vars(.data)) > 1) {
     cli::cli_abort("Only univariate responses are supported by lagwalks.")
@@ -41,15 +45,17 @@ train_lagwalk <- function(.data, specials, ...) {
     b <- b.se <- dbl()
   }
   
-  sigma <- stats::sd(y - fitted, na.rm = TRUE)
   res <- y - fitted
+  # Residual variance about zero (the forecast mean), adjusting for an
+  # estimated drift
+  sigma2 <- rw_sigma2(res, !is_empty(b.se))
 
   structure(
     list(
       b = b,
       b.se = b.se,
       lag = lag,
-      sigma2 = sigma^2,
+      sigma2 = sigma2,
       .fitted = fitted,
       .resid = res,
       time = list(start = unclass(.data)[[index_var(.data)]][1], interval = interval(.data)),
@@ -454,6 +460,8 @@ refit.RW <- function(object, new_data, specials = NULL, reestimate = FALSE, ...)
 
   # b.se could be either a numeric value or an empty numeric (dbl()).
   refit$b.se <- object$b.se
+  # An estimated drift still uses a degree of freedom
+  refit$sigma2 <- rw_sigma2(refit$.resid, !is_empty(refit$b.se))
   return(refit)
 }
 
@@ -512,7 +520,7 @@ stream.RW <- function(object, new_data, specials = NULL, ...) {
 
   object$.fitted <- c(object$.fitted, fitted)
   object$.resid <- c(object$.resid, resid)
-  object$sigma2 <- stats::sd(object$.resid, na.rm = TRUE)^2
+  object$sigma2 <- rw_sigma2(object$.resid, !is_empty(object$b.se))
   object$future <- utils::tail(actual, lag)
 
   object
