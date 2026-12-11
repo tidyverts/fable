@@ -216,6 +216,7 @@ forecast.RW <- function(object, new_data, specials = NULL, simulate = FALSE, boo
 
   b <- object$b
   b.se <- object$b.se
+  # Drift is estimated (with a standard error) unless it is absent or fixed
   est_drift <- !is_empty(b.se)
   if (is_empty(b)) b <- 0
   if (is_empty(b.se)) b.se <- 0
@@ -257,11 +258,8 @@ generate.RW <- function(x, new_data, bootstrap = FALSE, ...) {
   }
 
   lag <- x$lag
-  if (!is_empty(x$b)) {
-    b <- stats::rnorm(1, mean = x$b, sd = if (is_empty(x$b.se)) 0 else x$b.se)
-  } else {
-    b <- 0
-  }
+  b_mean <- if (is_empty(x$b)) 0 else x$b
+  b_se <- if (is_empty(x$b.se)) 0 else x$b.se
   fits <- c(x$.fitted, x$future)
 
   start_idx <- min(new_data[[index_var(new_data)]])
@@ -286,6 +284,8 @@ generate.RW <- function(x, new_data, bootstrap = FALSE, ...) {
   }
 
   sim_rw <- function(e) {
+    # Draw the drift separately for each simulated path
+    b <- stats::rnorm(1, mean = b_mean, sd = b_se)
     # Cumulate errors
     dx <- e + b
     lag_grp <- rep_len(seq_len(lag), length(dx))

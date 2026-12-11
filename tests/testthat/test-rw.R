@@ -228,3 +228,15 @@ test_that("RW with fixed drift can forecast and simulate", {
   sim <- generate(fit, h = 3, times = 2)
   expect_false(anyNA(sim$.sim))
 })
+
+test_that("RW simulations draw the drift separately for each path", {
+  data <- tsibble::as_tsibble(USAccDeaths)
+  fit <- fabletools::model(data, RW(value ~ drift()))
+  set.seed(1)
+  h <- 72
+  sim <- generate(fit, h = h, times = 2000)
+  sim_h <- sim$.sim[seq(h, nrow(sim), by = h)]
+  # Variance of the simulations includes the drift uncertainty
+  rw <- fit[[1]][[1]]$fit
+  expect_equal(var(sim_h), h * rw$sigma2 + h^2 * rw$b.se^2, tolerance = 0.1)
+})
