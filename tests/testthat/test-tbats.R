@@ -110,3 +110,14 @@ test_that("TBATS forecasts do not depend on the order of seasonal periods", {
   expect_equal(fc_asc$.mean, fc_desc$.mean)
   expect_equal(distributional::variance(fc_asc$value), distributional::variance(fc_desc$value))
 })
+
+test_that("TBATS information criteria count every estimated parameter", {
+  y <- as.numeric(USAccDeaths)
+  # alpha, beta, 2 gammas + level, trend, 2 * 3 seasonal states
+  fit <- estimate_tbats(y, use_trend = TRUE, use_damped = FALSE, period = 12, k = 3)
+  expect_equal(fit$n_par, 4 + 8)
+  # alpha, 4 gammas, 2 AR, 1 MA + level, 2 * (1 + 2) seasonal states, 3 ARMA states
+  fit <- estimate_tbats(y, use_trend = FALSE, use_damped = FALSE, period = c(4, 12),
+                        k = c(1, 2), ar = c(0.1, 0.1), ma = 0.1)
+  expect_equal(fit$n_par, 8 + 10)
+})

@@ -216,7 +216,7 @@ estimate_tbats <- function(y, use_trend, use_damped, period = NULL, k = NULL,
   fit <- tbats_filter(y, ssm$F, ssm$g, ssm$w, x0)
 
   n <- length(y)
-  n_par <- length(x0) + length(par)
+  n_par <- length(x0) + length(opt$par)
   aic <- loglik + 2 * n_par
   aicc <- aic + 2 * n_par * (n_par + 1) / (n - n_par - 1)
   bic <- loglik + log(n) * n_par
