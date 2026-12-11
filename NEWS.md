@@ -51,6 +51,8 @@
   `sigma2`, AICc and BIC (backport from the forecast package).
 * Fixed `ARIMA()` and `NNETAR()` not detecting constant data when the series
   contains missing values.
+* Fixed `NNETAR()` with `AR(p = 0)` using the response itself as an input (lag
+  0). Specifying both `p = 0` and `P = 0` is now an error.
 * Fixed `CROSTON()` forecasts using the second last smoothed demand rate
   when the series ends with a non-zero value (backport from the forecast
   package).

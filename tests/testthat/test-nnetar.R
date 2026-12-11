@@ -84,3 +84,15 @@ test_that("NNETAR handles constant data with missing values", {
   expect_warning(fit <- fabletools::model(data, NNETAR(y)), "Constant data")
   expect_false(fabletools::is_null_model(fit[[1]][[1]]))
 })
+
+test_that("NNETAR with p = 0 does not use the response as an input", {
+  data <- tsibble::as_tsibble(USAccDeaths)
+  fit <- fabletools::model(data, NNETAR(value ~ AR(p = 0, P = 1)))
+  # Only the seasonal lag is an input
+  expect_equal(fit[[1]][[1]]$fit$model[[1]]$n[1], 1)
+  expect_warning(
+    fit <- fabletools::model(data, NNETAR(value ~ AR(p = 0, P = 0))),
+    "1 error encountered"
+  )
+  expect_true(fabletools::is_null_model(fit[[1]][[1]]))
+})

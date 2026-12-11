@@ -90,9 +90,12 @@ train_nnetar <- function(.data, specials, n_nodes, n_networks, scale_inputs, wts
     cli::cli_warn("Reducing number of lagged inputs due to short series")
     p <- n - 1
   }
-  lags <- 1:p
+  lags <- seq_len(p)
   if (P > 0 && n >= period * P + 2) {
-    lags <- sort(unique(c(lags, period * (1:P))))
+    lags <- sort(unique(c(lags, period * seq_len(P))))
+  }
+  if (length(lags) == 0) {
+    cli::cli_abort("At least one lagged input is required, `p` and `P` can't both be zero.")
   }
 
   maxlag <- max(lags)
