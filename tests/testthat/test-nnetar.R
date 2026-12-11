@@ -78,3 +78,9 @@ test_that("NNETAR with bad inputs", {
     "Constant xreg column, setting `scale_inputs=FALSE`"
   )
 })
+
+test_that("NNETAR handles constant data with missing values", {
+  data <- tsibble::tsibble(t = 1:30, y = c(rep(5, 10), NA, rep(5, 19)), index = t)
+  expect_warning(fit <- fabletools::model(data, NNETAR(y)), "Constant data")
+  expect_false(fabletools::is_null_model(fit[[1]][[1]]))
+})

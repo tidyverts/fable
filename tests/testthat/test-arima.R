@@ -368,3 +368,9 @@ test_that("ARIMA residual variance excludes missing observations", {
     tolerance = 1e-4
   )
 })
+
+test_that("ARIMA detects constant data with missing values", {
+  data <- tsibble::tsibble(t = 1:30, y = c(NA, NA, rep(5, 28)), index = t)
+  fit <- fabletools::model(data, ARIMA(y))
+  expect_equal(fabletools::forecast(fit, h = 2)$.mean, c(5, 5))
+})

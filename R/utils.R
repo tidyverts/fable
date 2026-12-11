@@ -1,5 +1,6 @@
 is.constant <- function(x) {
-  isTRUE(all(x == x[1L]))
+  x <- x[!is.na(x)]
+  length(x) > 0L && all(x == x[1L])
 }
 
 assignSpecials <- function(x, env = caller_env()) {

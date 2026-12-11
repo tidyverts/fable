@@ -49,6 +49,8 @@
   incorrect offset that ignored seasonal differencing and the series length.
 * Fixed `ARIMA()` counting missing values as observations when computing
   `sigma2`, AICc and BIC (backport from the forecast package).
+* Fixed `ARIMA()` and `NNETAR()` not detecting constant data when the series
+  contains missing values.
 * Fixed `CROSTON()` forecasts using the second last smoothed demand rate
   when the series ends with a non-zero value (backport from the forecast
   package).
