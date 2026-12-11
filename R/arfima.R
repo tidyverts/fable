@@ -272,12 +272,6 @@ fracdiff <- function(x, d) {
 # ' d <- fracdiff(s, 0.5)
 # ' fracdiffinv(d, 0.5)
 fracdiffinv <- function (x, d, xi = NULL) {
-  # Trim xi to relevant history based on FFT padding used in fracdiff
-  # The FFT uses np2 = nextn(2*n - 1), so we only need approximately n values
-  if (!is.null(xi) && length(xi) > length(x)) {
-    xi <- tail(xi, length(x))
-  }
-  
   fracdiff(c(xi, x), -d)[seq(length(xi) + 1L, length.out = length(x))]
 }
 

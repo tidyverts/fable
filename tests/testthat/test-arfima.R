@@ -62,3 +62,15 @@ test_that("stream.fbl_ARFIMA validates that new_data starts immediately after th
   fit <- head(sunspot_tbl, -20) %>% model(arfima = ARFIMA(value ~ pdq(1, NULL, 0)))
   expect_error(stream(fit, tail(sunspot_tbl, 19)), "must start one step beyond")
 })
+
+test_that("ARFIMA forecasts integrate over the full history", {
+  set.seed(3)
+  y <- 10 + fracdiff::fracdiff.sim(300, ar = 0.5, d = 0.35)$series
+  data <- tsibble::tsibble(t = 1:300, y = y, index = t)
+  fit <- fabletools::model(data, ARFIMA(y ~ pdq(1, 0.35, 0)))
+  co <- rlang::set_names(tidy(fit)$estimate, tidy(fit)$term)
+  z <- fracdiff(y - co[["mu"]], co[["d"]])
+  zf <- co[["ar1"]]^(1:3) * z[300]
+  ref <- utils::tail(fracdiff(c(z, zf), -co[["d"]]), 3) + co[["mu"]]
+  expect_equal(fabletools::forecast(fit, h = 3)$.mean, ref)
+})

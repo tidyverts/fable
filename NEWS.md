@@ -55,6 +55,8 @@
   0). Specifying both `p = 0` and `P = 0` is now an error.
 * Fixed `generate()` for `AR()` models simulating paths that were not centred
   on the forecasts, and failing when a regressor is named `x`.
+* Fixed `ARFIMA()` forecasts and simulations only using the most recent
+  observations when fractionally integrating, which biased the forecasts.
 * Fixed `CROSTON()` forecasts using the second last smoothed demand rate
   when the series ends with a non-zero value (backport from the forecast
   package).
