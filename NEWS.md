@@ -51,6 +51,10 @@
   damping parameter (backport from the forecast package).
 * Fixed `ETS()` treating parameters as admissible when the polynomial root
   search used to check them fails (backport from the forecast package).
+* Fixed `THETA()` failing to estimate when multiplicative seasonal indexes are
+  close to zero, which now falls back to the non-seasonal Theta method as
+  intended. Additive seasonal components close to zero are no longer
+  rejected.
 * Fixed `refit(<TSLM>, reestimate = FALSE)` not updating the residual degrees
   of freedom when the new data has a different length to the training data,
   giving incorrect `sigma2`, standard errors and forecast intervals.

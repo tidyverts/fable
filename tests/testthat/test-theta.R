@@ -174,3 +174,26 @@ test_that("stream.fable_theta must start immediately after the trained data", {
     "must start one step beyond the end of"
   )
 })
+
+test_that("THETA falls back to non-seasonal for zero multiplicative seasonal indexes", {
+  y <- tsibble::tsibble(
+    t = 1:60, y = rep(c(0, 1, 2, 1), 15) * (10 + 1:60),
+    index = t
+  )
+  expect_warning(
+    fit <- fabletools::model(y, THETA(y ~ season(4))),
+    "Seasonal indexes equal to zero"
+  )
+  expect_false(fabletools::is_null_model(fit[[1]][[1]]))
+  expect_equal(fit[[1]][[1]]$fit$period, 1L)
+})
+
+test_that("THETA allows additive seasonal components close to zero", {
+  y <- tsibble::tsibble(
+    t = 1:60, y = rep(c(0, 5, -5, 0, 3, -3), 10) + 1:60 * 0.1,
+    index = t
+  )
+  fit <- fabletools::model(y, THETA(y ~ season(6, method = "additive")))
+  expect_false(fabletools::is_null_model(fit[[1]][[1]]))
+  expect_equal(fit[[1]][[1]]$fit$period, 6)
+})
