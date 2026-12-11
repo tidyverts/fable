@@ -132,6 +132,9 @@ train_croston <- function(.data, specials, opt_crit = "mse", type = "croston", .
   y <- unclass(.data)[[measured_vars(.data)]]
 
   # Check data
+  if (anyNA(y)) {
+    cli::cli_abort("Croston's method does not support missing values.")
+  }
   if (any(y < 0)) {
     cli::cli_abort("All observations must be non-negative for Croston's method.")
   }

@@ -10,3 +10,11 @@ test_that("CROSTON forecasts from the final smoothed demand rate", {
   expect_equal(fc, forecast(ends_zero, h = 2)$.mean)
   expect_equal(fc, rep(tail(fitted(ends_zero)$.fitted, 1), 2))
 })
+
+test_that("CROSTON gives an informative error for missing values", {
+  data <- tsibble::tsibble(t = 1:10, y = c(0, 1, 0, NA, 2, 0, 0, 3, 0, 1), index = t)
+  expect_error(
+    train_croston(data, list(demand = list(list()), interval = list(list()))),
+    "does not support missing values"
+  )
+})
