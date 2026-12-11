@@ -342,3 +342,16 @@ test_that("Automatic ARIMA handles constant differenced seasonal data", {
   fit <- fabletools::model(q, ARIMA(y))
   expect_equal(fabletools::forecast(fit, h = 4)$.mean, c(40, 43, 41, 42))
 })
+
+test_that("ARIMA CSS information criteria use the white noise offset", {
+  data <- tsibble::as_tsibble(USAccDeaths)
+  fit <- fabletools::model(data, ARIMA(value ~ pdq(1, 1, 1) + PDQ(0, 1, 1), method = "CSS"))
+  wn <- stats::arima(USAccDeaths, order = c(0, 1, 0), seasonal = list(order = c(0, 1, 0), period = 12))
+  css <- stats::arima(USAccDeaths, order = c(1, 1, 1), seasonal = list(order = c(0, 1, 1), period = 12), method = "CSS")
+  offset <- -2 * wn$loglik - length(USAccDeaths) * log(wn$sigma2)
+  expect_equal(
+    unname(fabletools::glance(fit)$AIC),
+    unname(offset + (72 - 13) * log(css$sigma2) + 2 * 4),
+    tolerance = 1e-4
+  )
+})

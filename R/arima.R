@@ -246,12 +246,16 @@ train_arima <- function(.data, specials,
   
   # Compute offset for CSS to approximate ic values
   if(method == "CSS") {
-    offset <- with(
-      stats::arima(y,
-                   order = c(0, seas_d, 0), xreg = xreg,
-                   include.mean = all(constant)
+    offset <- tryCatch(
+      with(
+        stats::arima(y,
+                     order = c(0, seas_d, 0),
+                     seasonal = list(order = c(0, seas_D, 0), period = period),
+                     xreg = xreg, include.mean = all(constant)
+        ),
+        -2 * loglik - sum(!is.na(y)) * log(sigma2)
       ),
-      -2 * loglik - NROW(data) * log(sigma2)
+      error = function(e) 0
     )
   }
   
