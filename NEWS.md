@@ -49,6 +49,8 @@
 * Fixed `ETS()` forecast means and intervals for damped multiplicative
   seasonal models with multiplicative errors (ETS(M,Ad,M)) ignoring the
   damping parameter (backport from the forecast package).
+* Fixed `ETS()` treating parameters as admissible when the polynomial root
+  search used to check them fails (backport from the forecast package).
 * Fixed `refit(<TSLM>, reestimate = FALSE)` not updating the residual degrees
   of freedom when the new data has a different length to the training data,
   giving incorrect `sigma2`, standard errors and forecast intervals.
