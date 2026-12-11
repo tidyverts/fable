@@ -168,7 +168,12 @@ tbats_seed_states <- function(y, F, g, w) {
     design[t, ] <- row
     row <- as.numeric(row %*% D)
   }
-  as.numeric(.lm.fit(design, e0)$coefficients)
+  # .lm.fit() returns the coefficients in pivoted order
+  fit <- .lm.fit(design, e0)
+  x0 <- numeric(m)
+  r <- seq_len(fit$rank)
+  x0[fit$pivot[r]] <- fit$coefficients[r]
+  x0
 }
 
 tbats_loglik <- function(par, template, y, period, k, x0) {
