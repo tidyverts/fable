@@ -268,3 +268,21 @@ test_that("stream.ETS must start immediately after the trained data", {
     "must start one step beyond the end of"
   )
 })
+
+test_that("ets_fc_class3() uses phi for damped multiplicative seasonal models", {
+  out <- ets_fc_class3(
+    h = 4,
+    last.state = c(100, 2, 1.1, 0.9),
+    trendtype = "A",
+    seasontype = "M",
+    damped = TRUE,
+    m = 2,
+    sigma2 = 0.01,
+    par = c(alpha = 0.5, beta = 0.1, gamma = 0.1, phi = 0.8)
+  )
+  expect_equal(out$mu, c(91.44, 113.168, 93.57248736, 115.268400192))
+  expect_equal(
+    out$var,
+    c(83.612736, 170.507496977664, 163.890150274293, 310.920875239663)
+  )
+})

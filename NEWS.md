@@ -46,6 +46,9 @@
 * Fixed `ETS()` optimisation with `opt_crit` other than `"lik"` treating a
   failed recursion (such as a negative multiplicative trend) as a perfect fit
   (backport from the forecast package).
+* Fixed `ETS()` forecast means and intervals for damped multiplicative
+  seasonal models with multiplicative errors (ETS(M,Ad,M)) ignoring the
+  damping parameter (backport from the forecast package).
 * Fixed `refit(<TSLM>, reestimate = FALSE)` not updating the residual degrees
   of freedom when the new data has a different length to the training data,
   giving incorrect `sigma2`, standard errors and forecast intervals.
