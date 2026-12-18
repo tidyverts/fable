@@ -293,8 +293,11 @@ forecast.TSLM <- function(object, new_data, specials = NULL, bootstrap = FALSE,
     fc <- drop(xreg[, piv, drop = FALSE] %*% coef[piv])
     resvar <- object$sigma2
 
-    if (rank > 0) {
-      XRinv <- xreg[, piv] %*% qr.solve(qr.R(qr)[seq_len(rank), seq_len(rank)])
+    if (rank > 0 && nrow(qr$qr) < rank) {
+      ip <- rep(NA_real_, length(fc))
+    }
+    else if (rank > 0) {
+      XRinv <- xreg[, piv, drop = FALSE] %*% qr.solve(qr.R(qr)[seq_len(rank), seq_len(rank), drop = FALSE])
       ip <- drop(XRinv^2 %*% rep(resvar, rank))
     }
     else {
@@ -410,6 +413,11 @@ refit.TSLM <- function(object, new_data, specials = NULL, reestimate = FALSE, ..
   fit$fitted.values <- xreg[, piv, drop = FALSE] %*% coef[piv, , drop = FALSE]
   fit$residuals <- y - fit$fitted.values
   fit$df.residual <- sum(keep) - fit$rank
+  fit$sigma2 <- if (fit$df.residual > 0) {
+    sum(fit$residuals^2, na.rm = TRUE)/fit$df.residual
+  } else {
+    NA_real_
+  }
   fit$time <- list(start = unclass(new_data)[[index_var(new_data)]][1], interval = interval(new_data))
 
   structure(fit, class = "TSLM")

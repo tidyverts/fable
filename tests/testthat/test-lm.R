@@ -167,3 +167,12 @@ test_that("TSLM hfitted() equals one-step fitted values", {
     expect_equal(fitted(fit, h = 3)$.fitted, f1)
   }
 })
+
+test_that("TSLM refit() on short data gives NA sigma2 and forecasts", {
+  skip_if_not_installed("tsibble")
+  dt <- tsibble::as_tsibble(USAccDeaths)
+  fit <- model(dt, lm = TSLM(value ~ trend() + season()))
+  short <- refit(fit, dt[1:5, ])
+  expect_true(is.na(short$lm[[1]]$fit$sigma2))
+  expect_error(forecast(short, h = 2), NA)
+})
