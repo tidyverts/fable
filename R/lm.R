@@ -145,6 +145,11 @@ fitted.TSLM <- function(object, ...) {
   object$fitted
 }
 
+#' @export
+hfitted.TSLM <- function(object, h, ...) {
+  fitted(object, ...)
+}
+
 #' @inherit residuals.ARIMA
 #'
 #' @examples

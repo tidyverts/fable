@@ -152,3 +152,18 @@ test_that("stream.TSLM", {
     "must start one step beyond the end of"
   )
 })
+
+test_that("TSLM hfitted() equals one-step fitted values", {
+  skip_if_not_installed("tsibble")
+  dt <- tsibble::as_tsibble(USAccDeaths)
+  fits <- list(
+    model(dt, lm = TSLM(value ~ trend() + season())),
+    model(dt, lm = TSLM(value ~ trend())),
+    model(dt, lm = TSLM(log(value) ~ trend() + season()))
+  )
+  for (fit in fits) {
+    f1 <- fitted(fit)$.fitted
+    expect_equal(fitted(fit, h = 2)$.fitted, f1)
+    expect_equal(fitted(fit, h = 3)$.fitted, f1)
+  }
+})
