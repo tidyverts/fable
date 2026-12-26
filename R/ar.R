@@ -84,9 +84,6 @@ specials_ar <- new_specials(
     env[map_lgl(env, compose(is_empty, env_parents))] <- NULL
     env <- if (!is_empty(env)) get_env(env[[1]]) else base_env()
     
-    constants <- map_lgl(dots, inherits, "numeric")
-    constant_given <- any(map_lgl(dots[constants], `%in%`, -1:1))
-    
     model_formula <- new_formula(
       lhs = NULL,
       rhs = reduce(dots, function(.x, .y) call2("+", .x, .y))
@@ -97,7 +94,7 @@ specials_ar <- new_specials(
 
     xreg <- model.frame(model_formula, data = env, na.action = stats::na.pass)
     list(
-      constant = if (constant_given) as.logical(terms(xreg) %@% "intercept") else c(TRUE, FALSE),
+      constant = xreg_constant(xreg, dots),
       xreg = if (NCOL(xreg) == 0) NULL else as.matrix(xreg),
       fixed = fixed
     )

@@ -43,6 +43,16 @@ expect_stream_matches_refit <- function(fit, new_obs, full_data) {
   invisible(streamed)
 }
 
+test_that("AR respects an explicit -1 in the formula", {
+  fit <- UKLungDeaths %>%
+    model(
+      minus = AR(mdeaths ~ -1 + order(2)),
+      zero = AR(mdeaths ~ 0 + order(2))
+    )
+
+  expect_equal(tidy(fit$minus[[1]]), tidy(fit$zero[[1]]))
+})
+
 test_that("stream.AR with constant", {
   fit <- lh_train %>% model(ar = AR(value ~ order(3)))
   expect_equal(fit$ar[[1]]$fit$npar, 4)
